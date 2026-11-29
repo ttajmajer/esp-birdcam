@@ -1,0 +1,19 @@
+# secrets
+firmware/include/secrets.h
+firmware/include/secrets.h.bak
+.env
+*.token
+
+# data and models
+data/
+backend/models/*
+!backend/models/README.md
+
+# build
+firmware/.pio/
+backend/.venv/
+**/__pycache__/
+*.egg-info/
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/

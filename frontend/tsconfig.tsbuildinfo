@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/api.ts","./src/i18n.ts","./src/main.tsx","./src/species.tsx","./src/components/BarChart.tsx","./src/components/DayPicker.tsx","./src/components/VisitModal.tsx","./src/components/common.tsx","./src/views/Device.tsx","./src/views/Gallery.tsx","./src/views/Journal.tsx","./src/views/Stats.tsx","./src/views/Visits.tsx"],"version":"5.9.3"}
