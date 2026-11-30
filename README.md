@@ -121,10 +121,12 @@ frontend (React): visits · gallery · journal · statistics · camera
   camera's upload needs a token): keep the gallery on your local network or behind a reverse proxy
   with authentication.
 
-Server settings (environment variables): `BIRDCAM_VISIT_GAP_S` (45), `BIRDCAM_BIRD_THRESHOLD` (0.35),
+Server settings (environment variables): `BIRDCAM_VISIT_GAP_S` (45), `BIRDCAM_BIRD_THRESHOLD` (0.5),
 `BIRDCAM_SPECIES_AUTO_THRESHOLD` (0.6), `BIRDCAM_DETECT_TILES` (3x2: detection also on overlapping tiles,
 for small birds; `off` = whole image only), `BIRDCAM_EMPTY_RETENTION_DAYS` (7), `BIRDCAM_ENABLE_ML` (1),
 `BIRDCAM_DATA_DIR`, `BIRDCAM_MODELS_DIR`, `BIRDCAM_FRONTEND_DIST`. See `backend/app/config.py`.
+After raising `BIRDCAM_BIRD_THRESHOLD`, the server re-filters already processed photos on startup from
+the stored detections (also `python -m app.cli rethreshold`); lowering it applies only to new photos.
 
 ## Development
 

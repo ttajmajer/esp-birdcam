@@ -67,3 +67,27 @@ def test_migrates_polish_species_column(tmp_path):
     cols = {r[1] for r in con.execute("PRAGMA table_info(species)")}
     assert "name_pl" not in cols
     assert con.execute("SELECT count(*) FROM species").fetchone()[0] > 30
+
+
+async def test_reapply_threshold_hides_weak_detections(app, client, token, settings):
+    import json
+
+    from app.worker import reapply_threshold
+
+    r = await client.post("/api/ingest", content=jpeg(), headers={"X-Device-Token": token})
+    await app.state.worker.join()
+    vid = r.json()["visit_id"]
+    with Session(app.state.engine) as s:
+        p = s.exec(select(Photo)).one()
+        p.boxes_json = json.dumps([[0.2, 0.2, 0.6, 0.6, 0.4]])  # as if detected with the old 0.35 threshold
+        p.bird_score = 0.4
+        s.add(p)
+        s.commit()
+
+    settings.bird_threshold = 0.5
+    assert reapply_threshold(app.state.engine, settings, has_detector=True) == 1
+    assert reapply_threshold(app.state.engine, settings, has_detector=True) == 0
+    with Session(app.state.engine) as s:
+        p = s.exec(select(Photo)).one()
+        assert p.has_bird is False and p.bird_count == 0 and p.boxes_json is None
+        assert s.get(Visit, vid).status == "empty"

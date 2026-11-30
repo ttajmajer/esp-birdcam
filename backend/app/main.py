@@ -16,7 +16,7 @@ from .db import init_db, make_engine
 from .ml.base import Pipeline
 from .ml.loader import load_pipeline
 from .services import species_label_map
-from .worker import Worker, purge_empty
+from .worker import Worker, purge_empty, reapply_threshold
 
 log = logging.getLogger("birdcam")
 
@@ -33,6 +33,10 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         with Session(engine) as s:
             allowed = set(species_label_map(s))
         pipeline = load_pipeline(settings.models_dir, settings.bird_threshold, allowed, settings.enable_ml, settings.detect_tiles)
+
+    n = reapply_threshold(engine, settings, pipeline.detector is not None)
+    if n:
+        log.info("threshold %.2f: %d photos no longer count as birds", settings.bird_threshold, n)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

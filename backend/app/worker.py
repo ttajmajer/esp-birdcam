@@ -121,3 +121,35 @@ def purge_empty(engine: Engine, settings: Settings) -> int:
                 s.delete(visit)
         s.commit()
     return removed
+
+
+def reapply_threshold(engine: Engine, settings: Settings, has_detector: bool) -> int:
+    """Re-filter already processed photos with the current bird_threshold, from the stored detections.
+
+    Only drops detections (raising the threshold); a lower threshold needs the detector to run again.
+    Confirmed and rejected visits keep their status. Returns the number of photos changed."""
+    if not has_detector:
+        return 0
+    thr = settings.bird_threshold
+    changed = 0
+    with Session(engine) as s:
+        photos = s.exec(select(Photo).where(Photo.processed == True).where(Photo.has_bird == True)).all()  # noqa: E712
+        visit_ids = set()
+        for p in photos:
+            boxes = json.loads(p.boxes_json) if p.boxes_json else []
+            kept = [b for b in boxes if b[4] >= thr]
+            if len(kept) == len(boxes) and (p.bird_score or 0) >= thr:
+                continue
+            p.boxes_json = json.dumps(kept) if kept else None
+            p.has_bird = bool(kept)
+            p.bird_count = len(kept)
+            s.add(p)
+            visit_ids.add(p.visit_id)
+            changed += 1
+        s.flush()
+        for vid in visit_ids:
+            visit = s.get(Visit, vid)
+            if visit:
+                summarize_visit(s, visit, settings.species_auto_threshold, has_detector)
+        s.commit()
+    return changed

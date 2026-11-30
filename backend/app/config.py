@@ -23,7 +23,7 @@ class Settings:
     thumb_size: int = 480
     max_upload_bytes: int = 6 * 1024 * 1024
     # detector threshold for "is there a bird in the photo"
-    bird_threshold: float = 0.35
+    bird_threshold: float = 0.5
     # detection also runs on a grid of overlapping tiles (cols, rows) to find small birds; None = whole image only
     detect_tiles: tuple[int, int] | None = (3, 2)
     # species confidence above which a visit needs no manual confirmation
@@ -38,7 +38,7 @@ class Settings:
             models_dir=Path(_env("MODELS_DIR", str(ROOT / "backend" / "models"))),
             frontend_dist=Path(_env("FRONTEND_DIST", str(ROOT / "frontend" / "dist"))),
             visit_gap_s=int(_env("VISIT_GAP_S", "45")),
-            bird_threshold=float(_env("BIRD_THRESHOLD", "0.35")),
+            bird_threshold=float(_env("BIRD_THRESHOLD", "0.5")),
             detect_tiles=_parse_tiles(_env("DETECT_TILES", "3x2")),
             species_auto_threshold=float(_env("SPECIES_AUTO_THRESHOLD", "0.6")),
             empty_retention_days=int(_env("EMPTY_RETENTION_DAYS", "7")),

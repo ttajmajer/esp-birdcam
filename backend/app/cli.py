@@ -1,4 +1,4 @@
-"""Admin tools: python -m app.cli add-device <name> | rotate-token <name> | token <name> | devices | purge
+"""Admin tools: python -m app.cli add-device <name> | rotate-token <name> | token <name> | devices | purge | rethreshold
 
 `token` creates the device or rotates its token, and prints only the token (for scripts)."""
 
@@ -12,7 +12,7 @@ from .config import Settings
 from .db import init_db, make_engine
 from .models import Device
 from .services import create_device, rotate_token
-from .worker import purge_empty
+from .worker import purge_empty, reapply_threshold
 
 
 def main() -> None:
@@ -20,6 +20,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("devices")
     sub.add_parser("purge")
+    sub.add_parser("rethreshold")
     for name in ("add-device", "rotate-token", "token"):
         p = sub.add_parser(name)
         p.add_argument("name")
@@ -46,6 +47,9 @@ def main() -> None:
             print(rotate_token(s, dev) if dev else create_device(s, args.name)[1])
         elif args.cmd == "purge":
             print(f"removed {purge_empty(engine, st)} empty frames")
+        elif args.cmd == "rethreshold":
+            n = reapply_threshold(engine, st, has_detector=True)
+            print(f"threshold {st.bird_threshold}: {n} photos no longer count as birds")
 
 
 if __name__ == "__main__":

@@ -112,7 +112,7 @@ class Pipeline:
         self,
         detector: Detector | None,
         classifier: Classifier | None,
-        bird_threshold: float = 0.35,
+        bird_threshold: float = 0.5,
         top_k: int = 3,
         allowed_labels: set[str] | None = None,
     ) -> None:
