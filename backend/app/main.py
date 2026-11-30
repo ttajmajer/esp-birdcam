@@ -32,7 +32,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     if pipeline is None:
         with Session(engine) as s:
             allowed = set(species_label_map(s))
-        pipeline = load_pipeline(settings.models_dir, settings.bird_threshold, allowed, settings.enable_ml)
+        pipeline = load_pipeline(settings.models_dir, settings.bird_threshold, allowed, settings.enable_ml, settings.detect_tiles)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

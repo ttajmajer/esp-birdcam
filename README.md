@@ -122,7 +122,8 @@ frontend (React): visits · gallery · journal · statistics · camera
   with authentication.
 
 Server settings (environment variables): `BIRDCAM_VISIT_GAP_S` (45), `BIRDCAM_BIRD_THRESHOLD` (0.35),
-`BIRDCAM_SPECIES_AUTO_THRESHOLD` (0.6), `BIRDCAM_EMPTY_RETENTION_DAYS` (7), `BIRDCAM_ENABLE_ML` (1),
+`BIRDCAM_SPECIES_AUTO_THRESHOLD` (0.6), `BIRDCAM_DETECT_TILES` (3x2: detection also on overlapping tiles,
+for small birds; `off` = whole image only), `BIRDCAM_EMPTY_RETENTION_DAYS` (7), `BIRDCAM_ENABLE_ML` (1),
 `BIRDCAM_DATA_DIR`, `BIRDCAM_MODELS_DIR`, `BIRDCAM_FRONTEND_DIST`. See `backend/app/config.py`.
 
 ## Development

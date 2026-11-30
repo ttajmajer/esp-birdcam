@@ -54,6 +54,59 @@ def crop_box(img: Image.Image, box: tuple[float, float, float, float], margin: f
     return img.crop((int(left), int(top), int(right), int(bottom)))
 
 
+def _iou_or_contained(a: Detection, b: Detection) -> float:
+    """Intersection over the smaller box: also merges a bird cut in half at a tile edge."""
+    ix = max(0.0, min(a.box[2], b.box[2]) - max(a.box[0], b.box[0]))
+    iy = max(0.0, min(a.box[3], b.box[3]) - max(a.box[1], b.box[1]))
+    inter = ix * iy
+    area = lambda d: max(1e-9, (d.box[2] - d.box[0]) * (d.box[3] - d.box[1]))  # noqa: E731
+    return inter / min(area(a), area(b))
+
+
+def merge_detections(dets: list[Detection], overlap: float = 0.5) -> list[Detection]:
+    """Greedy non-maximum suppression across the full image and the tiles."""
+    kept: list[Detection] = []
+    for d in sorted(dets, key=lambda d: d.score, reverse=True):
+        if all(_iou_or_contained(d, k) < overlap for k in kept):
+            kept.append(d)
+    return kept
+
+
+class TiledDetector:
+    """Runs a detector on the whole image and on overlapping tiles.
+
+    Small detectors (EfficientDet-Lite0 takes 320x320) miss birds that are a few percent of a
+    1600x1200 photo: a magpie 80 px wide shrinks to 16 px. On a 3x2 grid each tile is scaled down
+    about 2.5x less, so such a bird stays recognizable.
+    """
+
+    def __init__(self, inner: Detector, cols: int, rows: int, overlap: float = 0.25) -> None:
+        self.inner, self.cols, self.rows, self.overlap = inner, cols, rows, overlap
+        self.name = f"{inner.name}, tiles {cols}x{rows}"
+
+    def tiles(self, w: int, h: int) -> list[tuple[int, int, int, int]]:
+        tw = w / (self.cols - (self.cols - 1) * self.overlap)
+        th = h / (self.rows - (self.rows - 1) * self.overlap)
+        out = []
+        for j in range(self.rows):
+            for i in range(self.cols):
+                x0, y0 = i * tw * (1 - self.overlap), j * th * (1 - self.overlap)
+                out.append((round(x0), round(y0), min(w, round(x0 + tw)), min(h, round(y0 + th))))
+        return out
+
+    def detect(self, img: Image.Image) -> list[Detection]:
+        w, h = img.size
+        dets = list(self.inner.detect(img))
+        for x0, y0, x1, y1 in self.tiles(w, h):
+            tw, th = x1 - x0, y1 - y0
+            for d in self.inner.detect(img.crop((x0, y0, x1, y1))):
+                bx0, by0, bx1, by1 = d.box
+                dets.append(Detection(d.score, (
+                    (x0 + bx0 * tw) / w, (y0 + by0 * th) / h, (x0 + bx1 * tw) / w, (y0 + by1 * th) / h,
+                )))
+        return merge_detections(dets)
+
+
 class Pipeline:
     def __init__(
         self,
@@ -82,11 +135,12 @@ class Pipeline:
         result = Analysis(has_bird=None)
 
         if self.detector is not None:
-            dets = [d for d in self.detector.detect(img) if d.score >= self.bird_threshold]
-            dets.sort(key=lambda d: d.score, reverse=True)
+            raw = self.detector.detect(img)
+            dets = sorted((d for d in raw if d.score >= self.bird_threshold), key=lambda d: d.score, reverse=True)
             result.detections = dets
             result.has_bird = bool(dets)
-            result.bird_score = dets[0].score if dets else 0.0
+            # the best score even below the threshold: shows how close a missed bird was
+            result.bird_score = max((d.score for d in raw), default=0.0)
             if not dets:
                 return result
             # classify the largest bird (the best visible one)
