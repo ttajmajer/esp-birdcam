@@ -11,7 +11,10 @@ To adapt the app to another region, edit this list. It is synced into the databa
 
 # The Latin name is the key everywhere (database, API, models). Common names are translations shown
 # in the UI; add another language by adding a key here and in frontend/src/i18n.ts.
+# "Aves" (birds) is a placeholder for confirming a visit whose species cannot be told; the classifier
+# never suggests it.
 FEEDER_SPECIES: list[tuple[str, dict[str, str], str]] = [
+    ("Aves", {"en": "Unknown", "pl": "nieznany"}, ""),
     ("Parus major", {"en": "Great tit", "pl": "bogatka"}, ""),
     ("Cyanistes caeruleus", {"en": "Eurasian blue tit", "pl": "modraszka"}, "Parus caeruleus"),
     ("Poecile palustris", {"en": "Marsh tit", "pl": "sikora uboga"}, "Parus palustris, Poecile atricapillus"),
@@ -46,6 +49,7 @@ FEEDER_SPECIES: list[tuple[str, dict[str, str], str]] = [
     ("Garrulus glandarius", {"en": "Eurasian jay", "pl": "sójka"}, ""),
     ("Pica pica", {"en": "Eurasian magpie", "pl": "sroka"}, ""),
     ("Coloeus monedula", {"en": "Western jackdaw", "pl": "kawka"}, "Corvus monedula"),
+    ("Columba livia", {"en": "Feral pigeon", "pl": "gołąb miejski"}, "Columba livia domestica"),
     ("Columba palumbus", {"en": "Common wood pigeon", "pl": "grzywacz"}, ""),
     ("Streptopelia decaocto", {"en": "Eurasian collared dove", "pl": "sierpówka"}, ""),
     ("Accipiter nisus", {"en": "Eurasian sparrowhawk", "pl": "krogulec"}, ""),

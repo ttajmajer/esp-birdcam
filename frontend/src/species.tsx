@@ -5,6 +5,12 @@ import { lang, t } from "./i18n";
 /** Common name in the UI language; the Latin name is the fallback. */
 export const speciesName = (s: Species) => s.names[lang()] ?? s.names.en ?? s.latin;
 
+export const UNKNOWN_LATIN = "Aves";
+// "unknown" first, then alphabetically by the name shown
+const bySpeciesName = (a: Species, b: Species) =>
+  Number(b.latin === UNKNOWN_LATIN) - Number(a.latin === UNKNOWN_LATIN) ||
+  speciesName(a).localeCompare(speciesName(b), lang());
+
 type Ctx = { list: Species[]; byId: Map<number, Species>; name: (id: number | null | undefined) => string };
 const SpeciesCtx = createContext<Ctx>({ list: [], byId: new Map(), name: () => "?" });
 
@@ -38,7 +44,7 @@ export function SpeciesSelect({
       <option value="" disabled={!allowEmpty}>
         {placeholder}
       </option>
-      {[...list].sort((a, b) => speciesName(a).localeCompare(speciesName(b), lang())).map((s) => (
+      {[...list].sort(bySpeciesName).map((s) => (
         <option key={s.id} value={s.id}>
           {speciesName(s)} ({s.latin})
         </option>
