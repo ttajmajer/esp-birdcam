@@ -140,3 +140,35 @@ async def test_delete_rejected_and_purge(app, client, token, settings):
 async def test_species_have_latin_and_translations(client, token):
     sp = {s["latin"]: s for s in (await client.get("/api/species")).json()}
     assert sp["Sitta europaea"]["names"] == {"en": "Eurasian nuthatch", "pl": "kowalik"}
+    assert sp["Aves"]["names"]["pl"] == "nieznany"
+    assert sp["Columba livia"]["names"]["pl"] == "gołąb miejski"
+
+
+def test_pigeon_classifier_labels_map_to_feral_pigeon(app):
+    from sqlmodel import Session
+
+    from app.services import species_label_map
+
+    with Session(app.state.engine) as s:
+        m = species_label_map(s)
+    assert m["Columba livia domestica"] == m["Columba livia"]
+
+
+async def test_bulk_status(app, client, token):
+    t0 = time.time() - 3600
+    vids = []
+    for i, img in enumerate([jpeg(blue=255), jpeg(blue=255), jpeg(bird=False)]):
+        vids.append((await post(client, token, img, t0 + i * 300)).json()["visit_id"])
+    await app.state.worker.join()
+    a, b, empty = vids
+
+    assert (await client.post("/api/visits/bulk", json={"ids": [a], "status": "auto"})).status_code == 422
+    r = await client.post("/api/visits/bulk", json={"ids": [a, b], "status": "rejected"})
+    assert r.json() == {"updated": 2, "skipped": 0}
+    assert {(await client.get(f"/api/visits/{v}")).json()["status"] for v in (a, b)} == {"rejected"}
+
+    # confirming uses the suggested species; the empty visit has none
+    r = await client.post("/api/visits/bulk", json={"ids": [a, empty], "status": "confirmed"})
+    assert r.json() == {"updated": 1, "skipped": 1}
+    v = (await client.get(f"/api/visits/{a}")).json()
+    assert v["status"] == "confirmed" and v["confirmed_species_id"] == v["suggested_species_id"]

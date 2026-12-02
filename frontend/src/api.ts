@@ -93,6 +93,8 @@ export const api = {
   visit: (id: number) => req<VisitDetail>("GET", `/api/visits/${id}`),
   patchVisit: (id: number, body: { status?: VisitStatus; confirmed_species_id?: number; note?: string }) =>
     req<Visit>("PATCH", `/api/visits/${id}`, body),
+  bulkVisits: (ids: number[], status: "rejected" | "confirmed" | "needs_review") =>
+    req<{ updated: number; skipped: number }>("POST", "/api/visits/bulk", { ids, status }),
   deleteVisit: (id: number) => req<void>("DELETE", `/api/visits/${id}`),
   purgeVisits: (p: { status: string; day?: string }) =>
     req<{ visits: number; photos: number }>("POST", `/api/visits/purge${qs(p)}`),

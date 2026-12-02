@@ -56,6 +56,12 @@ class VisitDetail(VisitOut):
     photos: list[PhotoOut]
 
 
+class VisitBulk(BaseModel):
+    ids: list[int]
+    # rejected | confirmed (with the suggested species) | needs_review (undo)
+    status: str
+
+
 class VisitPatch(BaseModel):
     # confirm the species (status=confirmed) or reject the visit (status=rejected: not a bird / unwanted)
     status: str | None = None

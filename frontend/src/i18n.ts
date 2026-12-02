@@ -108,6 +108,17 @@ const PL: Record<string, string> = {
   "No visits. When the camera detects motion, photo bursts will show up here.":
     "Brak wizyt. Gdy kamera wykryje ruch, serie zdjęć pojawią się tutaj.",
   "{n} photos": "{n} zdj.",
+  "Select all": "Zaznacz wszystkie",
+  "Selected: {n}": "Zaznaczono: {n}",
+  "Clear selection": "Odznacz",
+  select: "zaznacz",
+  "select the whole day": "zaznacz cały dzień",
+  "confirms the suggested species": "potwierdza sugerowany gatunek",
+  "Tip: Shift-click selects a range, Esc clears the selection.":
+    "Shift+klik zaznacza zakres, Esc czyści zaznaczenie.",
+  "Changed {updated} visits.": "Zmieniono wizyt: {updated}.",
+  "Changed {updated} visits, skipped {skipped} without a suggested species.":
+    "Zmieniono wizyt: {updated}, pominięto bez sugerowanego gatunku: {skipped}.",
   // visit modal
   "Delete the visit and its {n} photos? This cannot be undone.": "Usunąć wizytę i {n} zdj.? Tego nie da się cofnąć.",
   close: "zamknij",

@@ -44,6 +44,14 @@ Click a card to open the visit:
 Some species cannot be recognized by the model (willow tit, crested tit, lesser spotted woodpecker).
 Pick them by hand from the list.
 
+### Many visits at once
+
+Tick the checkbox in a card's corner (or Ctrl-click the card) to start selecting. While something is
+selected, a click on a card selects it instead of opening it; Shift-click selects a range, the checkbox
+next to a day selects the whole day, and "Select all" selects the whole list. The bar at the bottom
+then **Rejects** the selected visits, **Confirms** them with their suggested species (visits without a
+suggestion are skipped) or **Undoes** them back to review. Esc clears the selection.
+
 ### Cleaning up false triggers
 
 Choose the **empty and rejected** filter. **Delete all** removes all those visits with their photos

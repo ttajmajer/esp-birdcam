@@ -88,6 +88,18 @@ input.num { width: 5rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; }
 .card { padding: 0; text-align: left; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
 .card img, .card .noimg { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--surface-2); }
+.card-wrap { position: relative; display: grid; }
+.card-wrap.sel .card { outline: 3px solid var(--accent); outline-offset: -1px; }
+.card-wrap.sel .card img { opacity: 0.85; }
+.card-chk { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 1; width: 1.25rem; height: 1.25rem; margin: 0; cursor: pointer; }
+.selbar-slot { min-height: 2.2rem; margin: 0.3rem 0 0.6rem; }
+.selbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.selbar.on {
+  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 6;
+  max-width: calc(100vw - 2rem); padding: 0.5rem 0.8rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
 .card-body { padding: 0.5rem 0.7rem 0.6rem; }
 .card-title { font-weight: 600; }
 .card-meta { color: var(--text-2); font-size: 0.85rem; margin-top: 0.2rem; }

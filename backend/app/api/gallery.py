@@ -11,7 +11,7 @@ from sqlmodel import Session, col, or_, select
 
 from ..db import get_session
 from ..models import Photo, Species, Visit
-from ..schemas import PhotoOut, SpeciesOut, VisitDetail, VisitOut, VisitPatch
+from ..schemas import PhotoOut, SpeciesOut, VisitBulk, VisitDetail, VisitOut, VisitPatch
 from ..services import DELETABLE_STATUSES, day_bounds, delete_visit
 from .common import photo_out, visit_out
 
@@ -128,6 +128,32 @@ def patch_visit(visit_id: int, body: VisitPatch, session: Session = Depends(get_
     session.commit()
     session.refresh(v)
     return visit_out(session, v)
+
+
+BULK_STATUSES = {"rejected", "confirmed", "needs_review"}
+
+
+@router.post("/visits/bulk")
+def bulk_visits(body: VisitBulk, session: Session = Depends(get_session)):
+    """Set the status of many visits at once. Confirming uses each visit's suggested species and skips
+    visits without one."""
+    if body.status not in BULK_STATUSES:
+        raise HTTPException(422, "allowed statuses: " + ", ".join(sorted(BULK_STATUSES)))
+    if len(body.ids) > 1000:
+        raise HTTPException(422, "at most 1000 visits at once")
+    updated = skipped = 0
+    for v in session.exec(select(Visit).where(col(Visit.id).in_(body.ids))).all():
+        if body.status == "confirmed":
+            species = v.confirmed_species_id or v.suggested_species_id
+            if species is None:
+                skipped += 1
+                continue
+            v.confirmed_species_id = species
+        v.status = body.status
+        session.add(v)
+        updated += 1
+    session.commit()
+    return {"updated": updated, "skipped": skipped}
 
 
 @router.delete("/visits/{visit_id}", status_code=204)
